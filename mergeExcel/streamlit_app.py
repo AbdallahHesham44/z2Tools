@@ -43,7 +43,8 @@ def merge_excel_files_by_sheets(temp_dir):
             file_path = os.path.join(temp_dir, filename)
             try:
                 # Read all sheets
-                xls = pd.read_excel(file_path, sheet_name=None)
+                # xls = pd.read_excel(file_path, sheet_name=None)
+                xls = pd.read_excel(file_path,sheet_name=None,keep_default_na=False,na_values=[])
                 for sheet_name, df in xls.items():
                     if sheet_name not in sheet_data:
                         sheet_data[sheet_name] = pd.DataFrame()
