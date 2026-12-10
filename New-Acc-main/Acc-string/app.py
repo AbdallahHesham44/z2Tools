@@ -22,8 +22,9 @@ CONFIG = {
 
 # Google Drive file (share it as "Anyone with the link can view").
 # Put either the full link or just the file ID here, or in .streamlit/secrets.toml as
+# "pattern_file": "https://docs.google.com/spreadsheets/d/1W4oA3BtsmWdNhSQOLceCFAfUiKE9BW1_/export?format=xlsx",
 ACC_TERMS_DRIVE = "https://docs.google.com/spreadsheets/d/1keZu2_raDtDaOW2sHUnu1p5YDQXYiXWb/edit?usp=sharing&ouid=117756686149107163584&rtpof=true&sd=true"
-DEFAULT_ACC_TERMS_DRIVE = ""
+# DEFAULT_ACC_TERMS_DRIVE = ""
 
 
 # ============================================================
