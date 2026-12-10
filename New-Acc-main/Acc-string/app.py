@@ -48,7 +48,7 @@ def make_template(columns, sample_rows) -> bytes:
 
 
 INPUT_TEMPLATE = make_template(
-    ["ValueID","AcceptedFeatureName", "ValueName", "DataDefinition"],
+    ["ValueID","AcceptedFeatureName", "ValueName", "DataDefinition","CountRows"],
     [
         [1, "Red", "Color", "Color", 1],
         [2, "Red, Blue; Green", "Color", "Color", 3],
