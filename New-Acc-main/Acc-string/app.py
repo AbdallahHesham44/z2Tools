@@ -817,19 +817,13 @@ def run_pipeline(input_file, acc_terms_file, progress=None):
 st.set_page_config(page_title="Accepted Term Processor", page_icon="📊", layout="centered")
 st.title("📊 Accepted Term Processor")
 
-# ---- Accepted terms source ----
+# # ---- Accepted terms source ----
 # st.subheader("1. Accepted terms file")
-# drive_default = st.secrets.get("ACC_TERMS_DRIVE", DEFAULT_ACC_TERMS_DRIVE) if hasattr(st, "secrets") else DEFAULT_ACC_TERMS_DRIVE
-# try:
-#     drive_default = st.secrets.get("ACC_TERMS_DRIVE", DEFAULT_ACC_TERMS_DRIVE)
-# except Exception:
-#     drive_default = DEFAULT_ACC_TERMS_DRIVE
-
 # source = st.radio("Source", ["Google Drive", "Upload"], horizontal=True)
 
 # acc_terms_bytes = None
 # if source == "Google Drive":
-#     drive_link = st.text_input("Drive link or file ID", value=drive_default)
+#     drive_link = st.text_input("Drive link or file ID", value=ACC_TERMS_DRIVE)
 #     if drive_link:
 #         try:
 #             acc_terms_bytes = download_acc_terms_from_drive(drive_link)
@@ -845,7 +839,9 @@ source = st.radio("Source", ["Google Drive", "Upload"], horizontal=True)
 
 acc_terms_bytes = None
 if source == "Google Drive":
-    drive_link = st.text_input("Drive link or file ID", value=ACC_TERMS_DRIVE)
+    with st.expander("Change Drive link"):
+        drive_link = st.text_input("Drive link or file ID", value=ACC_TERMS_DRIVE)
+
     if drive_link:
         try:
             acc_terms_bytes = download_acc_terms_from_drive(drive_link)
@@ -856,7 +852,6 @@ else:
     up = st.file_uploader("Accepted terms (.xlsx)", type=["xlsx", "xls"], key="acc")
     if up:
         acc_terms_bytes = up.getvalue()
-
 # ---- Input file ----
 st.subheader("2. Input file")
 input_upload = st.file_uploader("Backlog string file (.xlsx)", type=["xlsx", "xls"], key="inp")
