@@ -25,7 +25,7 @@ CONFIG = {
 # "ACC_TERMS_DRIVE": "https://docs.google.com/spreadsheets/d/1W4oA3BtsmWdNhSQOLceCFAfUiKE9BW1_/export?format=xlsx",
 # ACC_TERMS_DRIVE = "https://docs.google.com/spreadsheets/d/1keZu2_raDtDaOW2sHUnu1p5YDQXYiXWb/edit?usp=sharing"
 ACC_TERMS_DRIVE = "https://docs.google.com/spreadsheets/d/1keZu2_raDtDaOW2sHUnu1p5YDQXYiXWb/edit?usp=sharing"
-# DEFAULT_ACC_TERMS_DRIVE = ""
+DEFAULT_ACC_TERMS_DRIVE = ""
 
 
 # ============================================================
