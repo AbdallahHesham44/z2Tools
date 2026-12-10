@@ -39,20 +39,52 @@ def extract_drive_id(link_or_id: str) -> str:
     return m.group(1) if m else link_or_id
 
 
+# @st.cache_data(show_spinner="Downloading accepted terms from Drive...")
+# def download_acc_terms_from_drive(link_or_id: str) -> bytes:
+#     file_id = extract_drive_id(link_or_id)
+#     with tempfile.TemporaryDirectory() as tmp:
+#         out = os.path.join(tmp, "acc_terms.xlsx")
+#         gdown.download(id=file_id, output=out, quiet=True)
+#         if not os.path.exists(out):
+#             raise RuntimeError(
+#                 "Could not download the file. Check the link and that sharing is "
+#                 "set to 'Anyone with the link'."
+#             )
+#         with open(out, "rb") as f:
+#             return f.read()
+import requests
+
 @st.cache_data(show_spinner="Downloading accepted terms from Drive...")
 def download_acc_terms_from_drive(link_or_id: str) -> bytes:
     file_id = extract_drive_id(link_or_id)
+    data = None
+
+    # 1) uploaded .xlsx file in Drive
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "acc_terms.xlsx")
-        gdown.download(id=file_id, output=out, quiet=True)
-        if not os.path.exists(out):
-            raise RuntimeError(
-                "Could not download the file. Check the link and that sharing is "
-                "set to 'Anyone with the link'."
-            )
-        with open(out, "rb") as f:
-            return f.read()
+        try:
+            gdown.download(id=file_id, output=out, quiet=True)
+        except Exception:
+            pass
+        if os.path.exists(out):
+            with open(out, "rb") as f:
+                data = f.read()
 
+    # 2) native Google Sheet -> export as xlsx
+    if not data or not data.startswith(b"PK"):
+        r = requests.get(
+            f"https://docs.google.com/spreadsheets/d/{file_id}/export?format=xlsx",
+            timeout=60,
+        )
+        if r.ok and r.content.startswith(b"PK"):
+            data = r.content
+
+    if not data or not data.startswith(b"PK"):
+        raise RuntimeError(
+            "Could not download a valid .xlsx. Make sure sharing is set to "
+            "'Anyone with the link' (Viewer)."
+        )
+    return data
 
 def load_data(input_file, acc_terms_file, acc_column):
     acc_df = pd.read_excel(acc_terms_file)
@@ -786,18 +818,34 @@ st.set_page_config(page_title="Accepted Term Processor", page_icon="📊", layou
 st.title("📊 Accepted Term Processor")
 
 # ---- Accepted terms source ----
-st.subheader("1. Accepted terms file")
-drive_default = st.secrets.get("ACC_TERMS_DRIVE", DEFAULT_ACC_TERMS_DRIVE) if hasattr(st, "secrets") else DEFAULT_ACC_TERMS_DRIVE
-try:
-    drive_default = st.secrets.get("ACC_TERMS_DRIVE", DEFAULT_ACC_TERMS_DRIVE)
-except Exception:
-    drive_default = DEFAULT_ACC_TERMS_DRIVE
+# st.subheader("1. Accepted terms file")
+# drive_default = st.secrets.get("ACC_TERMS_DRIVE", DEFAULT_ACC_TERMS_DRIVE) if hasattr(st, "secrets") else DEFAULT_ACC_TERMS_DRIVE
+# try:
+#     drive_default = st.secrets.get("ACC_TERMS_DRIVE", DEFAULT_ACC_TERMS_DRIVE)
+# except Exception:
+#     drive_default = DEFAULT_ACC_TERMS_DRIVE
 
+# source = st.radio("Source", ["Google Drive", "Upload"], horizontal=True)
+
+# acc_terms_bytes = None
+# if source == "Google Drive":
+#     drive_link = st.text_input("Drive link or file ID", value=drive_default)
+#     if drive_link:
+#         try:
+#             acc_terms_bytes = download_acc_terms_from_drive(drive_link)
+#             st.success("Accepted terms loaded from Drive.")
+#         except Exception as e:
+#             st.error(str(e))
+# else:
+#     up = st.file_uploader("Accepted terms (.xlsx)", type=["xlsx", "xls"], key="acc")
+#     if up:
+#         acc_terms_bytes = up.getvalue()
+st.subheader("1. Accepted terms file")
 source = st.radio("Source", ["Google Drive", "Upload"], horizontal=True)
 
 acc_terms_bytes = None
 if source == "Google Drive":
-    drive_link = st.text_input("Drive link or file ID", value=drive_default)
+    drive_link = st.text_input("Drive link or file ID", value=ACC_TERMS_DRIVE)
     if drive_link:
         try:
             acc_terms_bytes = download_acc_terms_from_drive(drive_link)
