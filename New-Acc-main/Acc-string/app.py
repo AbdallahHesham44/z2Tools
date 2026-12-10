@@ -38,7 +38,28 @@ def extract_drive_id(link_or_id: str) -> str:
     )
     return m.group(1) if m else link_or_id
 
+def make_template(columns, sample_rows) -> bytes:
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+        pd.DataFrame(sample_rows, columns=columns).to_excel(
+            writer, sheet_name="Sheet1", index=False
+        )
+    return buf.getvalue()
 
+
+INPUT_TEMPLATE = make_template(
+    ["ValueID", "ValueName", "DataDefinition", "AcceptedFeatureName", "CountRows"],
+    [
+        [1, "Red", "Color", "Color", 1],
+        [2, "Red, Blue; Green", "Color", "Color", 3],
+        [3, "Steel (SS304)", "Material", "Material", 1],
+    ],
+)
+
+ACC_TERMS_TEMPLATE = make_template(
+    [CONFIG["accepted_terms_column"]],
+    [["Red"], ["Blue"], ["Green"]],
+)
 # @st.cache_data(show_spinner="Downloading accepted terms from Drive...")
 # def download_acc_terms_from_drive(link_or_id: str) -> bytes:
 #     file_id = extract_drive_id(link_or_id)
@@ -818,6 +839,12 @@ st.set_page_config(page_title="Accepted Term Processor", page_icon="📊", layou
 st.title("📊 Accepted Term Processor")
 
 # # ---- Accepted terms source ----
+st.download_button(
+    "📄 Download accepted terms template",
+    data=ACC_TERMS_TEMPLATE,
+    file_name="accepted_terms_template.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+)
 # st.subheader("1. Accepted terms file")
 # source = st.radio("Source", ["Google Drive", "Upload"], horizontal=True)
 
@@ -854,6 +881,14 @@ else:
         acc_terms_bytes = up.getvalue()
 # ---- Input file ----
 st.subheader("2. Input file")
+# input_upload = st.file_uploader("Backlog string file (.xlsx)", type=["xlsx", "xls"], key="inp")
+# st.subheader("2. Input file")
+st.download_button(
+    "📄 Download input template",
+    data=INPUT_TEMPLATE,
+    file_name="input_template.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+)
 input_upload = st.file_uploader("Backlog string file (.xlsx)", type=["xlsx", "xls"], key="inp")
 
 # ---- Run ----
